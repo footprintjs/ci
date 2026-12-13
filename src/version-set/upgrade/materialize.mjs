@@ -54,6 +54,21 @@ function trackedManifests(git, sha, paths) {
   return files;
 }
 
+// Preview only the tracked root. Neither local edits nor a matching origin prove publication.
+export function committedRoot(checkout, entries) {
+  const directory = realpathSync(checkout);
+  const git = localGit(directory);
+  const sha = git('rev-parse', '--verify', 'HEAD^{commit}').toString().trim();
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw Error('Use a full Git commit.');
+  const manifest = trackedManifests(git, sha, new Set([rootPath])).get(rootPath);
+  validateManifest(manifest);
+  const matches = entries.filter(e => e.path === rootPath && e.manifest.name === manifest.name);
+  if (matches.length !== 1) throw Error('Select one known package.');
+  const { repo } = matches[0];
+  verifySource(git, directory, repo, sha);
+  return { repo, sha, manifest };
+}
+
 export function materialize(report, { checkout, repo, reviewPeers = false }) {
   const matches = report.drafts.filter(d => d.repo === repo);
   const draft = matches[0];

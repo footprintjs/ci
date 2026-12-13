@@ -21,12 +21,17 @@ function names(rows) {
     (list.length > 12 ? ' and ' + (list.length - 12) + ' more' : '') || 'none observed';
 }
 
-export async function advisory(catalog, set, caller) {
+export async function review(catalog, set, caller) {
   const { entries } = verifyCatalog(catalog);
   const source = caller && preview(entries, caller);
   const candidate = caller?.manifest;
   const comparison = await runComparison(catalog, { candidate: candidate && contractFields(candidate) });
-  const { report } = await evaluate(catalog, set, { previews: source ? [candidate] : [] });
+  const { report, record } = await evaluate(catalog, set, { previews: source ? [candidate] : [] });
+  return { source, candidate, comparison, report, record };
+}
+
+export async function advisory(catalog, set, caller) {
+  const { source, candidate, comparison, report } = await review(catalog, set, caller);
   const { packages, chart } = comparison;
   const unknown = report.outcomes.filter(o => o.status === 'unknown').length;
   const lines = [
@@ -37,7 +42,7 @@ export async function advisory(catalog, set, caller) {
       'Preview of ' + names([candidate.name]) + ' at `' + caller.sha + '`. Catalog source `' + source.sha + '`.',
       'Parsed preview digest `' + digest(candidate) + '`. This preview always holds promotion.', '',
     ] : []),
-    '**Declarations** · ' + chart.facts.next + ' · ' + packages.length + ' producers in ' + entries.length + ' observed manifests',
+    '**Declarations** · ' + chart.facts.next + ' · ' + packages.length + ' producers in ' + comparison.sources + ' observed manifests',
     '- Possible major version changes needed · ' + names(packages.filter(p => p.majorNeeded).map(p => p.name)),
     '- Consumers with new range conflicts · ' + names(packages.flatMap(p => p.newConflictRows)),
     '- Unresolved inventory entries · ' + catalog.unknown.length + ' · skipped entries · ' + catalog.skipped.length,

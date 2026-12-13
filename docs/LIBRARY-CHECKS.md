@@ -37,3 +37,24 @@ jobs:
   check:
     uses: footprintjs/ci/.github/workflows/library-advisory.yml@REVIEWED_COMMIT
 ```
+
+## Review several local branches in one command
+
+From a trusted CI checkout with the locked dependencies installed, use a previously collected inventory.
+Choose a new file in a private directory. The example compares each checkout independently to the same
+inventory. Use `npm run sets` for a joint proposal.
+
+```sh
+npm run --silent release:review -- --offline "$inventory" \
+  --checkout ../foottrace --checkout ../footPrint --out "$out/previews.json"
+```
+
+The command reads the committed root package at HEAD from one to sixteen distinct local GitHub repositories.
+It ignores worktree edits, refuses overrides and never installs or runs candidate code. A matching origin is
+a local identity check. Verify the remote PR separately. The default set is `version-sets/libraries.json`.
+Pass `--set path.json` to select another set.
+
+Each result includes the source commit, catalog commit, parsed manifest digest, contract decisions and
+the version-set run record. The affected count includes the producer. A missing result stays unknown.
+No test receipts are loaded. Exit 2 means the preview was recorded with promotion held. Exit 1 means the
+review failed. Check the error and use a new output path. No tags, releases or approvals are created.
