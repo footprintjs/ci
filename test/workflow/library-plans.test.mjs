@@ -74,3 +74,16 @@ test('offline report step reads one frozen file, rejects an invalid event and fa
   assert.equal(run('workflow_dispatch').status, 1);
   assert.equal(readFileSync(output, 'utf8'), before);
 });
+
+test('unrelated manifest metadata cannot hide a removed public export', async () => {
+  const d = catalog();
+  d.entries[0].manifest.exports = './main.js';
+  d.entries[0].npm.manifest.exports = './main.js';
+  for (const metadata of [{}, { $schema:'a' }]) {
+    const caller = change();
+    caller.manifest = { name:'core', version:'1.0.1', ...metadata };
+    const summary = await advisory(d, state, caller);
+    assert.match(summary, /Declarations\*\* · major/);
+    assert.match(summary, /Possible major version changes needed · `core`/);
+  }
+});

@@ -1,5 +1,5 @@
 import { isCommit, isPackageName } from '../release-route/identity.mjs';
-import { verifyCatalog } from '../compatibility/catalog.mjs';
+import { contractFields, verifyCatalog } from '../compatibility/catalog.mjs';
 import { runComparison } from '../compatibility/run.mjs';
 import { evaluate } from '../version-set/run.mjs';
 import { digest } from '../version-set/selection/state.mjs';
@@ -25,7 +25,7 @@ export async function advisory(catalog, set, caller) {
   const { entries } = verifyCatalog(catalog);
   const source = caller && preview(entries, caller);
   const candidate = caller?.manifest;
-  const comparison = await runComparison(catalog, { candidate });
+  const comparison = await runComparison(catalog, { candidate: candidate && contractFields(candidate) });
   const { report } = await evaluate(catalog, set, { previews: source ? [candidate] : [] });
   const { packages, chart } = comparison;
   const unknown = report.outcomes.filter(o => o.status === 'unknown').length;

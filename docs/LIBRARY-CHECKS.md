@@ -1,6 +1,6 @@
 # Start a library upgrade
 
-1. Read the latest **Library compatibility report** in Actions. A completed job means a report was produced. Check both decisions and the inventory scope. A weekly report can be stale or partial. Review the actual package being released.
+1. Read the latest **Library compatibility report** in Actions. A successful job means a report was produced. Check both decisions and the inventory scope. A weekly report can be stale or partial. Review the actual package being released.
 2. For a proposed manifest, use one recent, trusted inventory. Reuse matching records for the same inputs. Recollect when the source or registry changes. The [contract guide](COMPATIBILITY.md) explains public entry points, peer ranges, existing conflicts and missing baselines.
 3. Open the version-set summary first. The [version-set guide](VERSION-SETS.md) covers the proposed edits, job IDs, matching locks and evidence. The first baseline requires all included members. Later changes select modified packages and reverse dependents. Hosts and consumers still own their required checks. An exact final package needs its own evidence.
 
@@ -12,11 +12,11 @@ In a trusted shared CI checkout with locked tools installed, point `MANIFEST` to
 out=$(mktemp -d)
 inventory="$out/catalog.json"
 npm run --silent compat -- --save "$inventory" --json > "$out/family.json"
-npm run --silent compat -- --offline "$inventory" --candidate "$MANIFEST"
+npm run --silent compat -- --offline "$inventory" --candidate "$MANIFEST" --json > "$out/contract.json"
 npm run --silent sets -- --offline "$inventory" --set version-sets/libraries.json --candidate "$MANIFEST" --out "$out/plan"
 ```
 
-A manifest preview always holds promotion. The planner exits 2 for a review decision, including a hold. Read `plan/summary.md`, then only the relevant rows in `plan/report.json`. Exit 1 means the tool failed. Check access, repository and package identity, and try a fresh output directory. Never count an unavailable test as a pass. Keep raw manifests and logs private.
+Read `chart.facts.next` and `replayedSnapshotSha256` in `contract.json`. A manifest preview always holds promotion. The planner exits 2 for a review decision, including a hold. Read `plan/summary.md`, then only the relevant rows in `plan/report.json`. Exit 1 means the tool failed. Check access, repository and package identity, and try a fresh output directory. Never count an unavailable test as a pass. Keep raw manifests and logs private.
 
 For a handoff, share the producer commit, inventory digest, both decisions, affected consumers, missing evidence and a link to the report. Compare a failure with the published package before assigning it. Never change a consumer to mask a producer regression.
 
