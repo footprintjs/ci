@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state, catalog, receipt, upgrade } from './fixture.mjs';
+import { state, catalog, receipt, upgrade, row } from './fixture.mjs';
 import { evaluate } from './run.mjs';
 
 const first = () => evaluate(catalog(), state, { read: receipt });
@@ -71,4 +71,12 @@ test('rollback after adding a member rechecks the earlier scope without losing i
   assert.equal(result.report.next, 'rollback');
   assert.equal(result.report.jobs.length, 4);
   assert.equal(result.proposal.current.id, a.proposal.current.id);
+});
+
+test('a joint cycle can qualify when its exact return edges are present in each lock', async () => {
+  const input = catalog(row('core','1.0.0',{dependencies:{lib:'^1'}}));
+  const result = await evaluate(input, { ...state, roots:['core'] }, { read: receipt });
+  assert.deepEqual(result.report.graph.waves,[['core','lib']]);
+  assert.deepEqual(result.report.outcomes.map(o => o.status), ['pass','pass']);
+  assert.equal(result.report.next,'propose');
 });

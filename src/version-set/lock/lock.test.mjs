@@ -233,3 +233,16 @@ test('an indirect npm alias cannot hide a changed runtime map behind a healthy d
   lock.packages[alias].dependencies = { extra: '1.2.3' };
   assert.deepEqual(checkLock(entry, [pin], lock).map(issue => issue.name), [name]);
 });
+
+test('the workspace or checkout root is source, never the downloaded copy on a return edge', () => {
+  const { entry, lock } = fixture();
+  const back = { name: 'client', version: '2.0.0', integrity: pin.integrity, runtime: { dependencies:source.dependencies } };
+  const reader = { ...pin, runtime: { dependencies: { client:'^2' } } };
+  Object.assign(lock.packages[direct], reader.runtime);
+  const path = direct + '/node_modules/client';
+  lock.packages[path] = { version:back.version, integrity:back.integrity, ...back.runtime,
+    resolved:'https://registry.npmjs.org/client/-/client-2.0.0.tgz' };
+  assert.deepEqual(checkLock(entry,[reader,back],lock), []);
+  delete lock.packages[path];
+  refuses(entry,lock,[reader,back]);
+});

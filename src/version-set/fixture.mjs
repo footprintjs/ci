@@ -20,7 +20,7 @@ export function receipt({ name, job, entry, expected }) {
   const packages = { '': entry.manifest };
   for (const m of expected) {
     const { dist, repository, ...manifest } = catalog().entries.find(e => e.manifest.name === m.name).npm.manifest;
-    packages['node_modules/' + m.name] = { ...manifest, version:m.version,
+    packages['node_modules/' + m.name] = { ...manifest, ...m.runtime, version:m.version,
       integrity:m.integrity, resolved:'https://registry.npmjs.org/' + m.name + '/-/' + m.name + '-' + m.version + '.tgz' };
   }
   const lock = { name, version, lockfileVersion: 3, packages };

@@ -112,6 +112,7 @@ function checkCopies(table, expected, comparisons, pending, problems) {
   // outside the runtime walk must neither witness nor invalidate a current pin.
   for (const [path, record] of Object.entries(table)) {
     const key = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)$/.exec(path)?.[1];
+    if (!key) continue; // Checkout roots are sources, never downloaded package slots.
     const pin = expected.get(key) ?? (pending.has(path) && expected.get(record?.name));
     if (!pin || withinComparator(path, comparisons)) continue;
     if (!matches(pin, record, key)) {
