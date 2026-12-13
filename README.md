@@ -12,6 +12,8 @@ Planning and verification read real GitHub/npm evidence. Steps requiring changes
 
 ## Check compatibility before release
 
+[Start a library upgrade](docs/LIBRARY-CHECKS.md) for the shared report, quick offline comparison and optional PR check.
+
 Run `npm run compat` to check the public library family. [Save one inventory and compare changes offline](docs/COMPATIBILITY.md) to find newly conflicting dependency ranges and missing public entry points before starting the consumer suites.
 
 ## Plan a version set

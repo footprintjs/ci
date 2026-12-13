@@ -1,0 +1,59 @@
+name: Library compatibility report
+
+on:
+  schedule:
+    - cron: '17 7 * * 2'
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  report:
+    name: Declaration and version-set report (advisory)
+    if: (github.repository == 'footprintjs/ci' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) || (github.repository_owner == 'footprintjs' && github.event_name == 'pull_request' && github.event.repository.private == false && github.repository != 'footprintjs/ci')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Require the tool revision
+        shell: bash
+        env:
+          TOOL_SHA: ${{ job.workflow_sha }}
+        run: |
+          [[ "$TOOL_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Check out only this workflow's tool revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: footprintjs/ci
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+          path: planner
+      - name: Read the library manifest from the tested merge
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: caller
+          sparse-checkout: /package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - name: Install only the locked planner
+        working-directory: planner
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read public package declarations once
+        working-directory: planner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/library-advisory.mjs collect
+      - name: Compare both plans offline
+        working-directory: planner
+        run: node scripts/library-advisory.mjs report
+      - name: Report incomplete evidence
+        if: failure()
+        run: echo 'Library checks unavailable. Compatibility is unknown. See footprintjs/ci docs/LIBRARY-CHECKS.md.' >> "$GITHUB_STEP_SUMMARY"
