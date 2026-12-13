@@ -221,3 +221,15 @@ test('a second runtime path into a comparison subtree still checks its reached c
   lock.packages['node_modules/previous/' + direct] = { ...archive, peerDependencies: { extra: '^2' } };
   refuses(entry, lock);
 });
+
+test('an indirect npm alias cannot hide a changed runtime map behind a healthy direct copy', () => {
+  const { entry, lock } = fixture({ ...source, dependencies: { [name]: '^3', other: '^1' } });
+  lock.packages['node_modules/other'] = {
+    version: '1.0.0', dependencies: { second: 'npm:' + name + '@^3' },
+  };
+  const alias = 'node_modules/second';
+  lock.packages[alias] = { name, ...archive };
+  assert.deepEqual(checkLock(entry, [pin], lock), []);
+  lock.packages[alias].dependencies = { extra: '1.2.3' };
+  assert.deepEqual(checkLock(entry, [pin], lock).map(issue => issue.name), [name]);
+});

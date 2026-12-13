@@ -100,24 +100,25 @@ function checkReachable(table, dir, expected) {
   }
   // A comparator reached through any ordinary dependency is no longer isolated.
   for (const path of pending) comparisons.delete(path);
-  checkCopies(table, expected, comparisons, problems);
+  checkCopies(table, expected, comparisons, pending, problems);
   for (const name of expected.keys()) {
     if (!found.has(name)) problems.set(name, 'Supply a reachable locked dependency.');
   }
   return [...problems.keys()].sort().map(name => ({ name, reason: problems.get(name) }));
 }
 
-function checkCopies(table, expected, comparisons, problems) {
-  // A canonical slot elsewhere in this same lock can shadow an otherwise coherent install.
+function checkCopies(table, expected, comparisons, pending, problems) {
+  // Check canonical slots and every reached alias. A development-only comparator
+  // outside the runtime walk must neither witness nor invalidate a current pin.
   for (const [path, record] of Object.entries(table)) {
     const key = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)$/.exec(path)?.[1];
-    const pin = expected.get(key);
+    const pin = expected.get(key) ?? (pending.has(path) && expected.get(record?.name));
     if (!pin || withinComparator(path, comparisons)) continue;
     if (!matches(pin, record, key)) {
-      problems.set(key, 'Refresh the locked version, source and integrity.');
+      problems.set(pin.name, 'Refresh the locked version, source and integrity.');
     } else if (!sameMaps(pin.runtime, record, runtimeFields)) {
       // Check each copy once. A second path to a peer cannot excuse a dropped dependency.
-      problems.set(key, 'Match the locked runtime declarations to the selected package.');
+      problems.set(pin.name, 'Match the locked runtime declarations to the selected package.');
     }
   }
 }
