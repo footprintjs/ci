@@ -10,6 +10,10 @@ plan → propose → verdict → authority → build → publish → verify
 
 Planning and verification read real GitHub/npm evidence. Steps requiring changes stop with a named refusal, or are recorded as skipped when the plan requires verification only. The executable cannot create a proposal, reserve an attempt or publish. Its policy tests exercise those existing guards using fixtures; those tests are not live release authorization.
 
+## Check compatibility before release
+
+Run `npm run compat` to check the public library family. [Save one inventory and compare changes offline](docs/COMPATIBILITY.md) to find newly conflicting dependency ranges and missing public entry points before starting the consumer suites.
+
 ## Read-only ecosystem status
 
 The separate Beta [`eco status`](docs/ECO.md) observes a PR, admits separately pinned
