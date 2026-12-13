@@ -57,6 +57,9 @@ export function verifyCatalog(data) {
     revisions.set(source, sha);
     paths.add(source + '/' + path);
     packages.add(manifest.name);
+    if (manifest.private ? npm !== null : !npm || Object.hasOwn(npm, 'manifest') === Object.hasOwn(npm, 'unknown')) {
+      throw Error('Inconsistent registry observation');
+    }
     if (npm?.manifest) {
       validateManifest(npm.manifest);
       if (npm.manifest.name !== manifest.name) throw Error('Crossed npm package');

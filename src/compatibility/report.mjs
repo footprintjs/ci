@@ -56,8 +56,9 @@ function assess(entry, reverse, candidate, target) {
 export function plan(data, { candidate, name = candidate?.name, target } = {}) {
   const { entries, observed, unknown, skipped } = verifyCatalog(data);
   if (candidate) validateManifest(candidate);
+  if (candidate?.private) throw Error('Select a public library candidate');
   if ((candidate && candidate.name !== name) || (target && !name)) throw Error('Select one matching package');
-  const rows = entries.filter(e => name ? e.manifest.name === name : !e.manifest.private);
+  const rows = entries.filter(e => !e.manifest.private && (!name || e.manifest.name === name));
   if (!rows.length || (name && rows.length !== 1)) throw Error('Select one unambiguous package in the inventory');
   const reverse = graph(entries);
   const packages = rows.map(entry => assess(entry, reverse, candidate, target));

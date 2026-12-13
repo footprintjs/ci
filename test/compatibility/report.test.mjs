@@ -121,3 +121,11 @@ test('the recorded next step distinguishes present gaps, changes and retained fa
     assert.ok(report.chart.runId);
   }
 });
+
+test('private consumers and contradictory receipts cannot establish a producer baseline', async () => {
+  const data = await catalog(app('private-consumer', '^2'));
+  assert.throws(() => plan(data, { name: 'private-consumer' }));
+  assert.throws(() => plan(data, { candidate: { ...changed, private: true } }));
+  data.entries[0].npm.unknown = 'unverified';
+  assert.throws(() => plan(data, { name: 'engine' }));
+});
