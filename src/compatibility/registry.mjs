@@ -14,7 +14,7 @@ const fields = [
 const pick = (doc, keys) => Object.fromEntries(keys.filter(k => Object.hasOwn(doc, k)).map(k => [k, doc[k]]));
 const publicName = name => isPackageName(name) && !['node_modules', 'favicon.ico'].includes(name);
 
-function matchesRepo(repository, { repo, path }) {
+export function matchesRepo(repository, { repo, path }) {
   const url = typeof repository === 'string' ? repository : repository?.url;
   if (typeof url !== 'string' || (repository?.type !== undefined && repository.type !== 'git')) return false;
   // Match the literal GitHub path. No userinfo, path normalization, fragments or alternate hosts.

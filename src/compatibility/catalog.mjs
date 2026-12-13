@@ -39,7 +39,8 @@ export async function capture({ inventory = collect, latest = published } = {}) 
     if (names.has(manifest.name)) unknown.push({ repo, reason: 'Duplicate package name ' + manifest.name });
     names.add(manifest.name);
     const npm = manifest.private ? null : await latest(entry);
-    rows.push({ repo, path, sha, manifest: contractFields(manifest), npm });
+    rows.push({ repo, path, sha, manifest: contractFields(manifest), npm,
+      ...(Object.hasOwn(manifest, 'overrides') ? { hasOverrides: true } : {}) });
   }
   return { schema: 1, observed: new Date().toISOString(), entries: rows, unknown, skipped };
 }

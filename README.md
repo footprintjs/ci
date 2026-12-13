@@ -14,6 +14,10 @@ Planning and verification read real GitHub/npm evidence. Steps requiring changes
 
 Run `npm run compat` to check the public library family. [Save one inventory and compare changes offline](docs/COMPATIBILITY.md) to find newly conflicting dependency ranges and missing public entry points before starting the consumer suites.
 
+## Plan a version set
+
+Use [the offline version-set planner](docs/VERSION-SETS.md) to group affected consumers, prepare local upgrade drafts and check exact versions against saved locks and test results. A clean result proposes a reviewed file change. No branch or registry is changed.
+
 ## Read-only ecosystem status
 
 The separate Beta [`eco status`](docs/ECO.md) observes a PR, admits separately pinned
@@ -73,7 +77,7 @@ Ordinary CI runs the full suite on Node 22 and 24 and rejects bundle drift. The 
 
 [Architecture and rollout limits](docs/CONTRACT.md) · [Measured footprint](docs/SIZE.md) · [Trial evidence](docs/TRIAL.md)
 
-Future live cutover needs its own exact-head review and owner approval: separate build/control/publisher jobs, real App/OIDC and archive binding, mandatory repository/consumer gates and current authority rechecks. No npm trust, credential or live publisher configuration is changed by this version. Version-set promotion and the broader ecosystem checker remain separate design work.
+Future live cutover needs its own exact-head review and owner approval: separate build/control/publisher jobs, real App/OIDC and archive binding, mandatory repository/consumer gates and current authority rechecks. No npm trust, credential or live publisher configuration is changed by this version. The offline set planner is separate from live promotion.
 
 ## FootPrint ecosystem
 

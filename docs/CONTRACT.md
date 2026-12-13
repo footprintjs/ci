@@ -23,4 +23,4 @@ Uncertain or reserved submissions remain verify-only, even when npm answers 404.
 
 Before a live cutover: review exact caller/tool pins and current base; collect real App and OIDC bindings; isolate preparation/build from credentials and publisher; pass all package and consumer gates; validate the exact archive and producer; recheck authority and reserve durably; permit only the single admitted archive submission; verify registry bytes and independent provenance coverage. Each repository migration needs independent review and owner approval. A rollback is a reviewed pin change preserving history, not a republish or ref rewind.
 
-The broader ecosystem checker and version-set promotion will share this package only after their combined design is agreed. No second history graph is introduced here, and no v2 behavior is implied by v1 tests.
+The [version-set planner](VERSION-SETS.md) reuses the catalog, native chart executor and recording format. It proposes local files only. Live promotion remains outside this contract.
