@@ -3,12 +3,12 @@ import semver from 'semver';
 
 const sections = ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'];
 
-function declarations(manifest) {
+export function declarations(manifest) {
   const rows = [];
   for (const field of sections) {
     for (const [key, value] of Object.entries(manifest[field] ?? {})) {
-      const alias = typeof value === 'string' && /^npm:((?:@[^/]+\/)?[^@]+)(?:@(.+))?$/.exec(value);
-      const spec = alias ? alias[2] ?? '*' : value;
+      const alias = typeof value === 'string' && /^npm:((?:@[^/]+\/)?[^@]+)(?:@(.*))?$/is.exec(value.trim());
+      const spec = alias ? alias[2] || '*' : value;
       const range = typeof spec === 'string' && spec.length <= 512 && spec.trim() && semver.validRange(spec);
       rows.push({ name: alias ? alias[1] : key, key, field, spec, range });
     }
